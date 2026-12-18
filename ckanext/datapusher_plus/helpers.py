@@ -132,7 +132,7 @@ def get_job(job_id, limit=None, use_aps_id=False):
     return result_dict
 
 def add_pending_job(
-    job_id, api_key, job_type, job_key=None, data=None, metadata=None, result_url=None
+    job_id, api_key=None, job_type=None, job_key=None, data=None, metadata=None, result_url=None
 ):
     """Add a new job with status "pending" to the jobs table.
 
