@@ -227,14 +227,9 @@ def validate_input(input):
         raise utils.JobError("No id provided.")
     # if "ckan_url" not in data:
     #     raise utils.JobError("No ckan_url provided.")
-    # if not input.get("api_key"):
-    #     raise utils.JobError("No CKAN API key provided")
 
 
 def callback_datapusher_hook(result_url, job_dict):
-    # api_key_from_job = job_dict.pop("api_key", None)
-    # if not api_key:
-    #     api_key = api_key_from_job
     api_token = utils.get_dp_plus_user_apitoken()
     headers = {"Content-Type": "application/json", "Authorization": api_token}
 
