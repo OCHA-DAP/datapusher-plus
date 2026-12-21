@@ -28,9 +28,11 @@ def editor_resource(dp_tables):
     editor = factories.User()
     org = factories.Organization(
         users=[{"name": editor["name"], "capacity": "editor"}])
-    dataset = factories.Dataset(
-        owner_org=org["id"],
-        resources=[{"url": "http://example.com/data.pdf", "format": "PDF"}])
+    with mock.patch(
+            "ckanext.datapusher_plus.plugin.DatapusherPlusPlugin._submit_to_datapusher"):
+        dataset = factories.Dataset(
+            owner_org=org["id"],
+            resources=[{"url": "http://example.com/data.pdf", "format": "PDF"}])
     return editor, dataset["resources"][0]
 
 
