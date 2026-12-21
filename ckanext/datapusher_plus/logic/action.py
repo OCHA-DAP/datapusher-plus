@@ -18,7 +18,6 @@ from ckan.common import config
 import ckanext.datapusher_plus.logic.schema as dpschema
 import ckanext.datapusher_plus.interfaces as interfaces
 import ckanext.datapusher_plus.jobs as jobs
-import ckanext.datapusher_plus.utils as utils
 
 from ckanext.datapusher_plus.model import get_job_details
 
@@ -156,10 +155,7 @@ def datapusher_submit(context, data_dict: dict[str, Any]):
         context['session'] = context['model'].meta.create_local_session()
     tk.get_action('task_status_update')(context, task)
 
-    # This setting is checked on startup
-    api_token = utils.get_dp_plus_user_apitoken()
     data = {
-        'api_key': api_token,
         'job_type': 'push_to_datastore',
         'result_url': callback_url,
         'metadata': {
@@ -303,6 +299,7 @@ def datapusher_status(
         # db.init(config)
         # job_detail = db.get_job(job_id)
         job_detail = get_job_details(job_id)
+        job_detail.pop('api_key', None)
 
         if job_detail and job_detail.get('logs'):
             for log in job_detail['logs']:

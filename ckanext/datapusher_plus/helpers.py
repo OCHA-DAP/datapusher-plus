@@ -84,10 +84,7 @@ def get_job(job_id, limit=None, use_aps_id=False):
     "result_url": The callback URL that CKAN Service Provider will post the
         result to when the job finishes (unicode)
 
-    "api_key": The API key that CKAN Service Provider will use when posting
-        the job result to the result_url (unicode or None). A None here doesn't
-        mean that there was no API key: CKAN Service Provider deletes the API
-        key from the database after it has posted the result to the result_url.
+    "api_key": Unused; kept for older job rows (unicode or None).
 
     "job_key": The key that users must provide (in the Authorization header of
         the HTTP request) to be authorized to modify the job (unicode).
@@ -132,7 +129,7 @@ def get_job(job_id, limit=None, use_aps_id=False):
     return result_dict
 
 def add_pending_job(
-    job_id, api_key, job_type, job_key=None, data=None, metadata=None, result_url=None
+    job_id, api_key=None, job_type=None, job_key=None, data=None, metadata=None, result_url=None
 ):
     """Add a new job with status "pending" to the jobs table.
 
@@ -154,8 +151,7 @@ def add_pending_job(
         this job
     :type job_key: unicode
 
-    :param api_key: the client site API key that ckanserviceprovider will use
-        when posting the job result to the result_url
+    :param api_key: unused; kept for older callers
     :type api_key: unicode
 
     :param data: The input data for the job (called sent_data elsewhere)
@@ -357,17 +353,6 @@ def mark_job_as_failed_to_post_result(job_id):
         "error": "Process completed but unable to post to result_url",
     }
     update_job(job_id, update_dict)
-
-
-def delete_api_key(job_id):
-    """Delete the given job's API key from the database.
-
-    The API key is used when posting the job's result to the client's callback
-    URL. This function should be called to delete the API key after the result
-    has been posted - the API key is no longer needed.
-
-    """
-    update_job(job_id, {"api_key": None})
 
 
 def set_aps_job_id(job_id, aps_job_id):
