@@ -97,7 +97,7 @@ class DatapusherPlusPlugin(p.SingletonPlugin):
         submit = (
             resource_format
             and resource_format.lower() in supported_formats
-            and resource_dict.get("url_type") != "datapusher"
+            and resource_dict.get("url_type") == "upload"  # Changed by HDX - only uploaded files are loaded
         )
 
         # Added by HDX

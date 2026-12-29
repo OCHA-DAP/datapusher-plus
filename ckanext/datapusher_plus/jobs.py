@@ -380,6 +380,11 @@ def _push_to_datastore(task_id, input, dry_run=False, temp_dir=None):
         logger.info("Dump files are managed with the Datastore API")
         return
 
+    # Added by HDX - the address of a link is chosen by the user, it could be an internal one
+    if resource.get("url_type") != "upload":
+        raise utils.JobError("Only uploaded files can be loaded into the DataStore.")
+    # END - Added by HDX
+
     # check scheme
     resource_url = resource.get("url")
     scheme = urlsplit(resource_url).scheme
@@ -412,6 +417,15 @@ def _push_to_datastore(task_id, input, dry_run=False, temp_dir=None):
             resource_url = new_url.geturl()
             logger.info("Rewrote resource url to: {0}".format(resource_url))
 
+    # Added by HDX - CKAN's download page redirects to the address of the resource if it became a link
+    # after it was read above, so a redirect is followed only if the resource is still the same
+    def check_resource_before_redirect(response, *args, **kwargs):
+        if response.is_redirect:
+            current = get_resource(resource_id)
+            if any(current.get(key) != resource.get(key) for key in ("url_type", "metadata_modified")):
+                raise utils.JobError("The resource was changed during the download. Please submit it again.")
+    # END - Added by HDX
+
     try:
         kwargs = {
             "headers": headers,
@@ -420,6 +434,7 @@ def _push_to_datastore(task_id, input, dry_run=False, temp_dir=None):
             ),
             "verify": SSL_VERIFY,
             "stream": True,
+            "hooks": {"response": check_resource_before_redirect},
         }
         if USE_PROXY:
             kwargs["proxies"] = {"http": DOWNLOAD_PROXY, "https": DOWNLOAD_PROXY}
